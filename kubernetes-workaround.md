@@ -72,3 +72,57 @@ server {
 
 Events:  <none>
 ```
+
+**jenkins-patch.yaml**
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins
+  labels:
+    app: jenkins
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jenkins
+  template:
+    metadata:
+      labels:
+        app: jenkins
+    spec:
+      containers:
+      - name: jenkins
+        image: bitroid/jenkinsnginx:v4
+        ports:
+        - containerPort: 8080
+          name: jenkins-port
+        - containerPort: 80
+          name: nginx
+        volumeMounts:
+          - name: jenkins-config
+            mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: jenkins-config
+          configMap:
+            name: jenkins-config
+            items:
+              - key: jenkins.config.file
+                path: jenkins.conf     
+```
+**Command to create patch jenkins**
+```shell
+kubectl apply -f jenkins-patch.yaml
+```
+
+**Command to verify new deployment**
+```shell
+kubectl exec -it deployment.apps/jenkins -- /bin/bash
+```
+
+**Command to verify deployment alternative command**
+```shell
+kubectl exec -it deployment.apps/jenkins -- nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
