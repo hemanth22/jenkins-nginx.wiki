@@ -25,7 +25,7 @@ data:
         }
     }
 ```
-Create configmap file using below command
+**Create configmap file using below command**
 
 ```shell
 kubectl create -f jenkins.configmap.yaml
